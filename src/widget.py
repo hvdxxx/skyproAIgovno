@@ -2,7 +2,7 @@ from src.masks import get_mask_account, get_mask_card_number
 
 
 def mask_account_card(account_info: str) -> str:
-    """Маскирует номер карты счета в строке с названием"""
+    """Маскирует номер карты или счета в строке с названием"""
     parts = account_info.split()
 
     if len(parts) < 2:
@@ -24,10 +24,3 @@ def get_date(date_string: str) -> str:
     date_part = date_string.split("T")[0]
     year, month, day = date_part.split("-")
     return f"{day}.{month}.{year}"
-
-print(mask_account_card("Visa Platinum 7000792289606361"))
-print(mask_account_card("Счет 73654108430135874305"))
-print(mask_account_card("Visa Classic 6831982476737658"))
-print(mask_account_card("Счет 73654108430135874305"))
-print(get_date("2024-03-11T02:26:18.671407"))
-print(get_date("2026-08-25T02:26:18.671407"))
