@@ -16,6 +16,45 @@ https://github.com/hvdxxx/skyproAIgovno
 poetry install --with test,lint
 ```
 
+## Модуль generators
+
+Модуль `src/generators.py` содержит генераторы для работы с транзакциями.
+
+### Фильтрация транзакций по валюте
+
+`filter_by_currency(transactions, currency)` возвращает итератор транзакций с указанным кодом валюты:
+
+```python
+from src.generators import filter_by_currency
+
+usd_transactions = filter_by_currency(transactions, "USD")
+for _ in range(2):
+    print(next(usd_transactions))
+```
+
+### Описания транзакций
+
+`transaction_descriptions(transactions)` поочередно возвращает описания операций:
+
+```python
+from src.generators import transaction_descriptions
+
+descriptions = transaction_descriptions(transactions)
+for _ in range(5):
+    print(next(descriptions))
+```
+
+### Генерация номеров карт
+
+`card_number_generator(start, stop)` выдает номера карт в формате `XXXX XXXX XXXX XXXX` в заданном диапазоне:
+
+```python
+from src.generators import card_number_generator
+
+for card_number in card_number_generator(1, 5):
+    print(card_number)
+```
+
 ## Тестирование:
 
 Тесты написаны с использованием `pytest`, фикстур и параметризации. Тесты находятся в каталоге `tests/`.
