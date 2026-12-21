@@ -34,4 +34,5 @@ def same_date_operations() -> list[dict]:
 )
 def account_card_case(request: pytest.FixtureRequest) -> tuple[str, str]:
     """Параметризованная фикстура: строка с номером и ожидаемый результат."""
-    return request.param
+    case: tuple[str, str] = request.param
+    return case

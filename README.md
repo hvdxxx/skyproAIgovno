@@ -87,9 +87,46 @@ my_function(1, 2)  # в файл: my_function ok
 
 При успешном выполнении пишется `имя_функции ok`, при ошибке - `имя_функции error: текст ошибки. Inputs: аргументы, именованные аргументы`, после чего исключение пробрасывается дальше.
 
+## Модуль utils
+
+Модуль `src/utils.py` содержит функцию `load_transactions(file_path)`, которая читает JSON-файл с транзакциями и возвращает список словарей. Если файл не найден, пустой, содержит некорректный JSON или данные не являются списком словарей, возвращается пустой список.
+
+```python
+from src.utils import load_transactions
+
+transactions = load_transactions("data/operations.json")
+```
+
+## Модуль external_api
+
+Модуль `src/external_api.py` содержит функцию `convert_to_rubles(transaction)`, которая возвращает сумму транзакции в рублях (`float`). Для транзакций в RUB сумма возвращается как есть, для USD и EUR выполняется запрос к Exchange Rates Data API.
+
+### Переменные окружения
+
+Скопируйте `.env.example` в `.env` и укажите ключ Exchange Rates Data API (https://apilayer.com/marketplace/exchangerates_data-api):
+
+```
+API_KEY=ваш_ключ
+```
+
+Файл `.env` добавлен в `.gitignore` и не попадает в репозиторий.
+
+```python
+from src.external_api import convert_to_rubles
+
+transaction = {
+    "operationAmount": {"amount": "100.00", "currency": {"name": "USD", "code": "USD"}}
+}
+print(convert_to_rubles(transaction))
+```
+
+## Данные
+
+Файл с банковскими операциями находится в `data/operations.json`.
+
 ## Тестирование:
 
-Тесты написаны с использованием `pytest`, фикстур и параметризации. Тесты находятся в каталоге `tests/`.
+Тесты написаны с использованием `pytest`, фикстур, параметризации, `Mock` и `patch`. Тесты находятся в каталоге `tests/`.
 
 Запуск тестов:
 ```
@@ -102,3 +139,10 @@ poetry run pytest --cov=src --cov-report=html:coverage_report --cov-report=term-
 ```
 
 HTML-отчет о покрытии сохраняется в каталоге `coverage_report/` — откройте файл `coverage_report/index.html`.
+
+Проверка кода линтерами и типами:
+```
+poetry run flake8 src tests
+poetry run isort --check-only src tests
+poetry run mypy src tests
+```
