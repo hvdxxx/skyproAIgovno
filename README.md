@@ -55,6 +55,38 @@ for card_number in card_number_generator(1, 5):
     print(card_number)
 ```
 
+## Модуль decorators
+
+Модуль `src/decorators.py` содержит декоратор `log`, который логирует вызовы функций.
+
+### Логирование в консоль
+
+Без аргумента `filename` сообщения выводятся в консоль:
+
+```python
+from src.decorators import log
+
+@log
+def add(x, y):
+    return x + y
+
+add(1, 2)  # в консоль: add ok
+```
+
+### Логирование в файл
+
+Если передать `filename`, записи добавляются в указанный файл:
+
+```python
+@log(filename="mylog.txt")
+def my_function(x, y):
+    return x + y
+
+my_function(1, 2)  # в файл: my_function ok
+```
+
+При успешном выполнении пишется `имя_функции ok`, при ошибке - `имя_функции error: текст ошибки. Inputs: аргументы, именованные аргументы`, после чего исключение пробрасывается дальше.
+
 ## Тестирование:
 
 Тесты написаны с использованием `pytest`, фикстур и параметризации. Тесты находятся в каталоге `tests/`.
