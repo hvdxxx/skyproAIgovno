@@ -97,6 +97,10 @@ from src.utils import load_transactions
 transactions = load_transactions("data/operations.json")
 ```
 
+## Логирование
+
+Модули `src/masks.py` и `src/utils.py` используют отдельные логеры `logging` с уровнем `DEBUG`. Логи пишутся в файлы `logs/masks.log` и `logs/utils.log` (папка `logs` создаётся автоматически в корне проекта). Формат записи: `%(asctime)s - %(name)s - %(levelname)s - %(message)s`. Файлы логов перезаписываются при каждом запуске приложения. Успешные операции логируются с уровнем `INFO`, ошибки — с уровнем `ERROR`. Файлы `*.log` добавлены в `.gitignore`.
+
 ## Модуль external_api
 
 Модуль `src/external_api.py` содержит функцию `convert_to_rubles(transaction)`, которая возвращает сумму транзакции в рублях (`float`). Для транзакций в RUB сумма возвращается как есть, для USD и EUR выполняется запрос к Exchange Rates Data API.
