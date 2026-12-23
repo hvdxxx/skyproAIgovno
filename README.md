@@ -101,6 +101,28 @@ transactions = load_transactions("data/operations.json")
 
 Модули `src/masks.py` и `src/utils.py` используют отдельные логеры `logging` с уровнем `DEBUG`. Логи пишутся в файлы `logs/masks.log` и `logs/utils.log` (папка `logs` создаётся автоматически в корне проекта). Формат записи: `%(asctime)s - %(name)s - %(levelname)s - %(message)s`. Файлы логов перезаписываются при каждом запуске приложения. Успешные операции логируются с уровнем `INFO`, ошибки — с уровнем `ERROR`. Файлы `*.log` добавлены в `.gitignore`.
 
+## Модуль readers
+
+Модуль `src/readers.py` содержит функции для считывания финансовых операций из CSV- и Excel-файлов. Обе функции возвращают список словарей с транзакциями, пропускают полностью пустые строки и заменяют отсутствующие значения на `None`.
+
+`read_transactions_csv(file_path)` читает CSV-файл с разделителем `;`:
+
+```python
+from src.readers import read_transactions_csv
+
+transactions = read_transactions_csv("data/transactions.csv")
+```
+
+`read_transactions_excel(file_path)` читает XLSX-файл:
+
+```python
+from src.readers import read_transactions_excel
+
+transactions = read_transactions_excel("data/transactions_excel.xlsx")
+```
+
+Для работы используются библиотеки `pandas` и `openpyxl`, они добавлены в зависимости проекта.
+
 ## Модуль external_api
 
 Модуль `src/external_api.py` содержит функцию `convert_to_rubles(transaction)`, которая возвращает сумму транзакции в рублях (`float`). Для транзакций в RUB сумма возвращается как есть, для USD и EUR выполняется запрос к Exchange Rates Data API.
