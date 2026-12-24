@@ -1,6 +1,6 @@
 import pytest
 
-from src.processing import filter_by_state, sort_by_date
+from src.processing import filter_by_state, process_bank_operations, process_bank_search, sort_by_date
 
 
 def test_filter_by_state_default(operations: list[dict]) -> None:
@@ -48,3 +48,57 @@ def test_sort_by_date_empty_list() -> None:
 def test_sort_by_date_missing_key() -> None:
     with pytest.raises(KeyError):
         sort_by_date([{"id": 1}])
+
+
+@pytest.fixture
+def bank_operations() -> list[dict]:
+    """Набор операций с описаниями для поиска и подсчёта категорий."""
+    return [
+        {"id": 1, "description": "Перевод организации"},
+        {"id": 2, "description": "Открытие вклада"},
+        {"id": 3, "description": "Перевод организации"},
+        {"id": 4, "description": "Перевод с карты на карту"},
+        {"id": 5},
+        {"id": 6, "description": 123},
+    ]
+
+
+def test_process_bank_search_case_insensitive(bank_operations: list[dict]) -> None:
+    """Находит операции по подстроке в описании без учёта регистра."""
+    result = process_bank_search(bank_operations, "ПЕРЕВОД")
+    assert result == [bank_operations[0], bank_operations[2], bank_operations[3]]
+
+
+def test_process_bank_search_regex(bank_operations: list[dict]) -> None:
+    """Использует регулярное выражение для поиска по описанию."""
+    result = process_bank_search(bank_operations, r"^Открытие\s+вклада$")
+    assert result == [bank_operations[1]]
+
+
+def test_process_bank_search_no_matches(bank_operations: list[dict]) -> None:
+    """Возвращает пустой список, если совпадений нет."""
+    assert process_bank_search(bank_operations, "ипотека") == []
+
+
+def test_process_bank_operations_counts_categories(bank_operations: list[dict]) -> None:
+    """Подсчитывает операции по категориям и возвращает нули для отсутствующих."""
+    categories = [
+        "Перевод организации",
+        "Открытие вклада",
+        "Перевод с карты на карту",
+        "Перевод со счета на счет",
+    ]
+    assert process_bank_operations(bank_operations, categories) == {
+        "Перевод организации": 2,
+        "Открытие вклада": 1,
+        "Перевод с карты на карту": 1,
+        "Перевод со счета на счет": 0,
+    }
+
+
+def test_process_bank_operations_empty_data() -> None:
+    """Для пустого списка операций возвращает нулевые счётчики категорий."""
+    assert process_bank_operations([], ["Открытие вклада", "Перевод организации"]) == {
+        "Открытие вклада": 0,
+        "Перевод организации": 0,
+    }
