@@ -155,6 +155,31 @@ poetry run python -m src.main
 
 Программа предлагает выбрать источник данных (JSON, CSV или XLSX), запрашивает статус операции, при необходимости сортирует операции по дате, оставляет только рублёвые операции и фильтрует их по слову в описании. Результат выводится с замаскированными реквизитами и суммой в валюте операции.
 
+## Модули product, category и catalog
+
+Модуль `src/product.py` содержит класс `Product` с атрибутами `name`, `description`, `price` и `quantity`.
+
+Модуль `src/category.py` содержит класс `Category` с атрибутами `name`, `description` и `products`. Класс ведет общие счетчики `category_count` и `product_count`: при создании категории первый увеличивается на 1, а второй на количество товаров в ее списке.
+
+```python
+from src.category import Category
+from src.product import Product
+
+phone = Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
+smartphones = Category("Смартфоны", "Мобильные телефоны", [phone])
+
+print(Category.category_count)  # 1
+print(Category.product_count)  # 1
+```
+
+Модуль `src/catalog.py` содержит функцию `load_categories_from_json(file_path)`, которая читает JSON с категориями и товарами из `data/products.json` и создает объекты `Category` и `Product`. Если файл не найден, содержит некорректный JSON или данные не являются списком, функция возвращает пустой список.
+
+Демонстрационный сценарий из задания находится в файле `14.1_main.py`. Запуск:
+
+```
+poetry run python 14.1_main.py
+```
+
 ## Модуль external_api
 
 Модуль `src/external_api.py` содержит функцию `convert_to_rubles(transaction)`, которая возвращает сумму транзакции в рублях (`float`). Для транзакций в RUB сумма возвращается как есть, для USD и EUR выполняется запрос к Exchange Rates Data API.
@@ -180,7 +205,7 @@ print(convert_to_rubles(transaction))
 
 ## Данные
 
-Файл с банковскими операциями в формате JSON находится в `data/operations.json`. Примеры данных для CSV- и XLSX-форматов находятся в `data/transactions.csv` и `data/transactions_excel.xlsx`.
+Файл с банковскими операциями в формате JSON находится в `data/operations.json`. Примеры данных для CSV- и XLSX-форматов находятся в `data/transactions.csv` и `data/transactions_excel.xlsx`. Категории и товары учебного интернет-магазина находятся в `data/products.json`.
 
 ## Тестирование:
 
