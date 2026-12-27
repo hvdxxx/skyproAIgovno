@@ -123,6 +123,38 @@ transactions = read_transactions_excel("data/transactions_excel.xlsx")
 
 Для работы используются библиотеки `pandas` и `openpyxl`, они добавлены в зависимости проекта.
 
+## Модуль processing
+
+Модуль `src/processing.py` содержит функции фильтрации, сортировки, поиска и подсчёта банковских операций.
+
+`process_bank_search(data, search)` ищет операции, в описании которых встречается заданная строка или регулярное выражение, с помощью библиотеки `re` без учёта регистра:
+
+```python
+from src.processing import process_bank_search
+
+transactions = process_bank_search(operations, "перевод")
+```
+
+`process_bank_operations(data, categories)` подсчитывает количество операций по каждой категории из поля `description` с использованием `Counter` из библиотеки `collections`:
+
+```python
+from src.processing import process_bank_operations
+
+counts = process_bank_operations(operations, ["Открытие вклада", "Перевод организации"])
+```
+
+## Модуль main
+
+Модуль `src/main.py` содержит функцию `main()`, которая запускает диалог с пользователем и связывает чтение файлов, фильтрацию и вывод операций.
+
+Запуск:
+
+```
+poetry run python -m src.main
+```
+
+Программа предлагает выбрать источник данных (JSON, CSV или XLSX), запрашивает статус операции, при необходимости сортирует операции по дате, оставляет только рублёвые операции и фильтрует их по слову в описании. Результат выводится с замаскированными реквизитами и суммой в валюте операции.
+
 ## Модуль external_api
 
 Модуль `src/external_api.py` содержит функцию `convert_to_rubles(transaction)`, которая возвращает сумму транзакции в рублях (`float`). Для транзакций в RUB сумма возвращается как есть, для USD и EUR выполняется запрос к Exchange Rates Data API.
@@ -148,7 +180,7 @@ print(convert_to_rubles(transaction))
 
 ## Данные
 
-Файл с банковскими операциями находится в `data/operations.json`.
+Файл с банковскими операциями в формате JSON находится в `data/operations.json`. Примеры данных для CSV- и XLSX-форматов находятся в `data/transactions.csv` и `data/transactions_excel.xlsx`.
 
 ## Тестирование:
 
